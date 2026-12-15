@@ -41,7 +41,7 @@ bot: Bot
 dp = Dispatcher()
 BOT_USERNAME = ""
 WEBAPP_URL = ""
-BOT_TOKEN = ""
+BOT_TOKEN = "9214641185:AAGo-maiKi1Qdy8Futyz3aZCrtOr8bU7eVY"
 GIFTS: dict[str, dict] = {}
 
 db = sqlite3.connect("data.db", check_same_thread=False)

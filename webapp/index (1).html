@@ -15,10 +15,9 @@ body{background:var(--bg);color:#fff;font-family:-apple-system,"Segoe UI",Roboto
  radial-gradient(60% 40% at 50% 100%,rgba(56,189,248,.18),transparent 70%);animation:drift 14s ease-in-out infinite alternate}
 @keyframes drift{to{transform:scale(1.12) translateY(-16px)}}
 .stars{position:fixed;inset:0;z-index:-1;pointer-events:none}
-.stars i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.0;animation:tw 4s infinite}
+.stars i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:0;animation:tw 4s infinite}
 @keyframes tw{50%{opacity:.7}}
 
-/* top bar */
 .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:10px 14px;
  background:linear-gradient(#07070fee,#07070f00);backdrop-filter:blur(10px)}
 .brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:20px;letter-spacing:.5px}
@@ -32,7 +31,6 @@ h2::after{content:"";flex:1;height:1px;background:var(--line)}
 .panel{display:none;animation:in .35s both}.panel.on{display:block}
 @keyframes in{from{opacity:0;transform:translateY(10px)}}
 
-/* cards */
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 14px}
 .card{position:relative;text-align:center;padding:14px 10px 12px;border-radius:22px;background:var(--glass);border:1px solid var(--line);
  overflow:hidden;transition:transform .15s;animation:in .5s both}
@@ -43,7 +41,6 @@ h2::after{content:"";flex:1;height:1px;background:var(--line)}
 @keyframes bob{50%{transform:translateY(-6px) rotate(-2deg)}}
 .cname{font-weight:700;margin-top:2px}
 .pill{display:inline-flex;align-items:center;gap:6px;margin:8px 0 2px;padding:6px 14px;border-radius:12px;background:rgba(0,0,0,.35);border:1px solid var(--line);font-weight:700;font-size:14px}
-.pill.free{color:var(--ok);border-color:#4ade8088;box-shadow:0 0 14px #4ade8033 inset}
 .emoji{font-size:54px;display:block;animation:bob 3s ease-in-out infinite}
 
 .btn{border:0;border-radius:14px;padding:12px 16px;color:#fff;font-weight:700;font-size:15px;cursor:pointer;width:100%;
@@ -52,28 +49,23 @@ h2::after{content:"";flex:1;height:1px;background:var(--line)}
 .btn.ghost{background:var(--glass);border:1px solid var(--line);box-shadow:none}
 .mini{padding:8px 12px;font-size:13px;margin-top:8px}
 
-/* daily */
 .daily{margin:0 14px;display:flex;align-items:center;gap:14px;padding:16px;border-radius:22px;background:linear-gradient(135deg,#14532d99,#064e3b55);border:1px solid #4ade8055}
 .daily .gi{font-size:44px;animation:bob 2.4s infinite}
 .daily b{display:block;font-size:16px}.daily small{opacity:.7}
 .daily .btn{width:auto;padding:10px 16px;background:linear-gradient(135deg,#22c55e,#16a34a);box-shadow:0 6px 18px #22c55e44}
 
-/* friends */
 .hero{text-align:center;padding:10px 20px}
 .mascot{width:170px;height:170px;animation:bob 3.2s ease-in-out infinite}
 .hero h3{font-size:22px;margin:8px 0 6px}.hero p{opacity:.65;font-size:14px;line-height:1.5}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px 14px 0}
 .stat{padding:16px;text-align:center;border-radius:20px;background:var(--glass);border:1px solid var(--line)}
 .stat b{display:block;font-size:26px;color:var(--gold)}.stat small{opacity:.65}
-.rewards{margin:14px;padding:16px;border-radius:20px;background:var(--glass);border:1px solid var(--line);font-size:14px;line-height:1.9}
 .stack{padding:0 14px;display:grid;gap:10px;margin-top:14px}
 
-/* admin */
 .box{margin:0 14px;padding:18px;border-radius:22px;background:var(--glass);border:1px solid var(--line)}
 input{width:100%;padding:14px;margin-bottom:10px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:#fff;font-size:15px;outline:none}
 input:focus{border-color:var(--a)}
 
-/* nav */
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:space-around;align-items:flex-end;
  padding:8px 10px calc(14px + env(safe-area-inset-bottom));background:rgba(9,9,20,.88);backdrop-filter:blur(18px);border-top:1px solid var(--line)}
 .nav button{background:none;border:0;color:#94a3b8;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:6px 12px;min-width:64px;transition:color .2s}
@@ -83,7 +75,6 @@ input:focus{border-color:var(--a)}
 .nav .mid i{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#8b5cf6);box-shadow:0 0 0 5px #07070f,0 10px 28px #6366f199;animation:pulse 2.6s infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 5px #07070f,0 10px 38px #8b5cf6cc}}
 
-/* modal */
 .modal{position:fixed;inset:0;z-index:50;background:rgba(5,5,12,.92);backdrop-filter:blur(8px);display:none;flex-direction:column;padding:18px;overflow:auto}
 .modal.on{display:flex;animation:in .25s both}
 .close{align-self:flex-end;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--glass);color:#fff;font-size:18px}
@@ -116,7 +107,6 @@ input:focus{border-color:var(--a)}
   <div class="bal"><div class="c">H</div><b id="bal">0</b></div>
 </div>
 
-<!-- Cases -->
 <div id="cases" class="panel on">
   <h2>🆓 Bepul</h2>
   <div class="daily">
@@ -128,13 +118,11 @@ input:focus{border-color:var(--a)}
   <div class="grid" id="crates"><div class="load">Yuklanmoqda…</div></div>
 </div>
 
-<!-- Shop -->
 <div id="shop" class="panel">
   <h2>🎁 Haqiqiy Telegram giftlari</h2>
   <div class="grid" id="gifts"><div class="load">Yuklanmoqda…</div></div>
 </div>
 
-<!-- Friends -->
 <div id="friends" class="panel">
   <div class="hero">
     <svg class="mascot" viewBox="0 0 140 140"><use href="#mascot"/></svg>
@@ -151,7 +139,6 @@ input:focus{border-color:var(--a)}
   </div>
 </div>
 
-<!-- Admin -->
 <div id="admin" class="panel">
   <h2>👑 Admin panel</h2>
   <div class="box">
@@ -161,7 +148,6 @@ input:focus{border-color:var(--a)}
   </div>
 </div>
 
-<!-- Case modal -->
 <div class="modal" id="modal">
   <button class="close" id="mclose">✕</button>
   <div class="mtitle"><h3 id="mname"></h3><small id="mprice" style="opacity:.7"></small></div>
@@ -178,7 +164,6 @@ input:focus{border-color:var(--a)}
 </div>
 <div class="toast" id="toast"></div>
 
-<!-- Maskot: Hadi (original) -->
 <svg width="0" height="0" style="position:absolute"><defs>
 <linearGradient id="mb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#6d28d9"/></linearGradient>
 <g id="mascot">
@@ -200,11 +185,15 @@ const tg=window.Telegram.WebApp;tg.ready();tg.expand();
 try{tg.setHeaderColor('#07070f');tg.setBackgroundColor('#07070f')}catch(e){}
 const $=id=>document.getElementById(id);
 const fmt=n=>Math.round(n).toLocaleString('en-US').replace(/,/g,' ');
-let S={coins:0,gifts:[],cases:[],mults:[]},openCase=null,busy=false;
+let S={coins:0,gifts:[],cases:[],mults:[],invited:0,ref_inviter:5000,ref_friend:1000,ref_link:'',daily_left:0},openCase=null,busy=false;
 
 for(let i=0;i<40;i++){const s=document.createElement('i');s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';s.style.animationDelay=Math.random()*4+'s';$('stars').appendChild(s)}
 
-async function api(p,x={}){const r=await fetch(p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg.initData,...x})});return r.json()}
+async function api(p,x={}){
+  const r=await fetch(p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg.initData||'',...x})});
+  if(!r.ok)return{ok:false,error:'Telegram ichida oching (HTTP '+r.status+')'};
+  return r.json();
+}
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2600)}
 function haptic(t){try{tg.HapticFeedback.notificationOccurred(t)}catch(e){}}
 function setBal(to,anim=true){const from=S.coins,t0=performance.now();S.coins=to;
@@ -233,54 +222,51 @@ async function buy(x,b){b.disabled=true;const r=await api('/api/buy',{gift_id:x.
   if(r.ok){setBal(r.coins);toast('🎉 Gift yuborildi! Chatni tekshiring');haptic('success');confetti(['🎁','🎉','✨'])}
   else{toast('❌ '+r.error);haptic('error')}renderGifts()}
 
-/* daily */
 let dTimer;function dailyUI(){clearInterval(dTimer);const b=$('dbtn');
   const tick=()=>{if(S.daily_left>0){const h=Math.floor(S.daily_left/3600),m=Math.floor(S.daily_left%3600/60),s=S.daily_left%60;
-    b.disabled=true;b.textContent=`${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;$('dsub').textContent='Keyingi sovg'a tez orada';S.daily_left--}
+    b.disabled=true;b.textContent=`${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;$('dsub').textContent="Keyingi sovg'a tez orada";S.daily_left--}
     else{b.disabled=false;b.textContent='Olish';$('dsub').textContent='Bugungi bepul coin tayyor!';clearInterval(dTimer)}};tick();dTimer=setInterval(tick,1000)}
 $('dbtn').onclick=async()=>{const r=await api('/api/daily');
-  if(r.ok){setBal(r.coins);S.daily_left=86400;dailyUI();toast(`🎁 +${fmt(r.amount)} coin!`);haptic('success');confetti(['🪙','✨'])}else toast(r.error)};
+  if(r.ok){setBal(r.coins);S.daily_left=86400;dailyUI();toast(`🎁 +${fmt(r.amount)} coin!`);haptic('success');confetti(['🪙','✨'])}else toast(r.error||"Xatolik")};
 
-/* case opening */
 const tier=m=>m>=15?5:m>=5?4:m>=2?3:m>=1?2:m>=.5?1:0;
 function showCase(c){openCase=c;$('mname').textContent=c.name+' kreyt';$('mprice').textContent='Narxi: 🪙 '+fmt(c.price);
   $('win').innerHTML='';$('openBtn').disabled=false;$('openBtn').textContent='Ochish — 🪙 '+fmt(c.price);
   const st=$('strip');st.style.transition='none';st.style.transform='translateX(0)';st.innerHTML='';
-  for(let i=0;i<14;i++)st.appendChild(tile(c,S.mults[Math.floor(Math.random()*S.mults.length)]));
+  const pool=S.mults.length?S.mults:[0.2,0.5,1,2,5,15];
+  for(let i=0;i<14;i++)st.appendChild(tile(c,pool[Math.floor(Math.random()*pool.length)]));
   $('modal').classList.add('on')}
 function tile(c,m){const t=document.createElement('div');t.className='tile t'+tier(m);t.innerHTML=`<div>🪙 ${fmt(c.price*m)}<small>x${m}</small></div>`;return t}
 $('mclose').onclick=()=>{if(!busy)$('modal').classList.remove('on')};
-$('openBtn').onclick=async()=>{if(busy)return;busy=true;const b=$('openBtn');b.disabled=true;$('win').innerHTML='';
+$('openBtn').onclick=async()=>{if(busy||!openCase)return;busy=true;const b=$('openBtn');b.disabled=true;$('win').innerHTML='';
   const r=await api('/api/open',{case:openCase.id});
   if(!r.ok){toast('❌ '+r.error);haptic('error');busy=false;b.disabled=false;return}
   const st=$('strip'),W=st.parentElement.clientWidth,N=48,WIN=40,step=104;st.innerHTML='';
-  for(let i=0;i<N;i++)st.appendChild(tile(openCase,i===WIN?r.mult:S.mults[Math.floor(Math.random()*S.mults.length)]));
+  const pool=S.mults.length?S.mults:[0.2,0.5,1,2,5,15];
+  for(let i=0;i<N;i++)st.appendChild(tile(openCase,i===WIN?r.mult:pool[Math.floor(Math.random()*pool.length)]));
   st.style.transition='none';st.style.transform='translateX(0)';void st.offsetWidth;
   const x=-(WIN*step+48-W/2+(Math.random()*50-25));
   st.style.transition='transform 5.2s cubic-bezier(.12,.72,.08,1)';st.style.transform=`translateX(${x}px)`;
-  let tick=setInterval(()=>haptic&&tg.HapticFeedback&&tg.HapticFeedback.impactOccurred('light'),260);
+  let tick=setInterval(()=>{try{tg.HapticFeedback.impactOccurred('light')}catch(e){}},260);
   setTimeout(()=>{clearInterval(tick);setBal(r.coins);
     $('win').innerHTML=`<small style="opacity:.7">Siz yutdingiz</small><b>🪙 ${fmt(r.amount)}</b>`;
     if(r.mult>=1){confetti();haptic('success')}busy=false;b.disabled=false;b.textContent='Yana ochish — 🪙 '+fmt(openCase.price)},5400)};
 
-/* friends */
 function friendsUI(){$('inv').textContent=S.invited;$('earn').textContent=fmt(S.invited*S.ref_inviter);
   $('refText').innerHTML=`Har bir do'st uchun <b style="color:#fbbf24">+${fmt(S.ref_inviter)}</b> coin, do'stingiz esa <b style="color:#fbbf24">+${fmt(S.ref_friend)}</b> coin oladi.`}
-$('invite').onclick=()=>{const u='https://t.me/share/url?url='+encodeURIComponent(S.ref_link)+'&text='+encodeURIComponent('🎁 HadyaX — bepul coin yig\'ib, Telegram giftlarini oling!');tg.openTelegramLink(u)};
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(S.ref_link);toast('✅ Link nusxalandi')}catch(e){prompt('Linkni nusxalang:',S.ref_link)}};
+$('invite').onclick=()=>{if(!S.ref_link)return toast('Link hali tayyor emas');const u='https://t.me/share/url?url='+encodeURIComponent(S.ref_link)+'&text='+encodeURIComponent("🎁 HadyaX — bepul coin yig'ib, Telegram giftlarini oling!");tg.openTelegramLink(u)};
+$('copy').onclick=async()=>{if(!S.ref_link)return toast('Link hali tayyor emas');try{await navigator.clipboard.writeText(S.ref_link);toast('✅ Link nusxalandi')}catch(e){prompt('Linkni nusxalang:',S.ref_link)}};
 
-/* admin */
 $('giveBtn').onclick=async()=>{const r=await api('/api/give',{target:$('target').value,amount:parseInt($('amount').value)||0});
   toast(r.ok?`✅ Yangi balans: ${fmt(r.coins)}`:'❌ '+r.error);if(r.ok)haptic('success')};
 
-/* nav */
 $('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('on',x===b));
   document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id===b.dataset.p));
   if(b.dataset.p==='shop')renderGifts()};
 
-(async()=>{const r=await api('/api/me');Object.assign(S,r);setBal(r.coins,false);
-  renderCases();renderGifts();dailyUI();friendsUI();if(r.admin)$('adminTab').style.display='flex'})();
+(async()=>{const r=await api('/api/me');if(r && !r.error){Object.assign(S,r);setBal(r.coins||0,false)}
+  renderCases();renderGifts();dailyUI();friendsUI();if(r&&r.admin)$('adminTab').style.display='flex'})();
 </script>
 </body>
 </html>

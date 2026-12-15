@@ -11,13 +11,15 @@ from pathlib import Path
 from urllib.parse import parse_qsl
 
 from aiohttp import web
-from aiogram import Bot, Dispatcher
+from aiogram import Bot, Dispatcher, F
 from aiogram.filters import Command, CommandStart
 from aiogram.types import (
     InlineKeyboardButton,
     InlineKeyboardMarkup,
+    LabeledPrice,
     MenuButtonWebApp,
     Message,
+    PreCheckoutQuery,
     Update,
     WebAppInfo,
 )
@@ -27,19 +29,40 @@ log = logging.getLogger("hadyax")
 
 # ---------------- Sozlamalar ----------------
 ADMIN_USERNAME = os.getenv("ADMIN_USERNAME", "yusufxonpro1").lower().lstrip("@")
-ADMIN_COINS = int(os.getenv("ADMIN_COINS", "10000000"))
-START_COINS = int(os.getenv("START_COINS", "0"))
-REF_INVITER = int(os.getenv("REF_INVITER", "5000"))
-REF_FRIEND = int(os.getenv("REF_FRIEND", "1000"))
-DAILY_COOLDOWN = 24 * 3600
-COINS_PER_STAR = int(os.getenv("COINS_PER_STAR", "1000"))
+ADMIN_ID = int(os.getenv("ADMIN_ID", "0"))
+ADMIN_START_STARS = int(os.getenv("ADMIN_START_STARS", "100000"))
+ADMIN_START_COINS = int(os.getenv("ADMIN_START_COINS", "100000"))
 
-MULTS = [(0.2, 38), (0.5, 30), (1, 18), (2, 9), (5, 4), (15, 1)]
+START_STARS = 0
+START_COINS = 0
+DAILY_COOLDOWN = 24 * 3600
+
+# Coin yig'ish qiyin bo'lishi uchun past stavkalar
+DAILY_COIN_REWARDS = [10, 15, 20, 25, 30, 40]
+REF_INVITER_COINS = 25
+REF_FRIEND_COINS = 10
+COINS_PER_STAR = 2500  # 1 Star qiymatidagi gift uchun 2500 coin kerak (qiyin)
+
+# Faqat Christmas temadagi giftlar sotib olinadi, qolganlari tekin/yopiq ko'rinadi
+CHRISTMAS_EMOJIS = {"🎄", "🎅", "🤶", "⛄", "❄️", "🦌", "🧦", "🕯️", "🔔", "🛷", "🍪", "🧣", "🧤", "🌟"}
+
+# Kreyt mukofotlari (Stars qaytimi)
+MULTS = [(0.2, 42), (0.5, 30), (1.0, 17), (2.0, 7), (5.0, 3), (12.0, 1)]
+
 CASES = [
-    {"id": "starter", "name": "Starter", "price": 1_000, "c1": "#34d399", "c2": "#065f46", "emoji": "🍀"},
-    {"id": "rare", "name": "Rare", "price": 5_000, "c1": "#fb923c", "c2": "#9a3412", "emoji": "🔥"},
-    {"id": "epic", "name": "Epic", "price": 15_000, "c1": "#c084fc", "c2": "#4c1d95", "emoji": "💎"},
-    {"id": "legend", "name": "Legendary", "price": 50_000, "c1": "#facc15", "c2": "#a16207", "emoji": "👑"},
+    # Wintertime
+    {"id": "skuf_tree", "section": "winter", "name": "Skuf Under the Tree", "price": 40, "badge": "New", "theme": "forest"},
+    {"id": "snowboarder", "section": "winter", "name": "Snowboarder", "price": 275, "badge": "New", "theme": "glacier"},
+    {"id": "winter_swing", "section": "winter", "name": "Winter Swing", "price": 120, "badge": "New", "theme": "arctic"},
+    {"id": "ice_throne", "section": "winter", "name": "Ice Throne", "price": 350, "badge": "New", "theme": "royal"},
+    # Limited cases
+    {"id": "winter_fun", "section": "limited", "name": "Winter Fun", "price": 55, "meta": "5707/10000", "theme": "frost"},
+    {"id": "bad_girls", "section": "limited", "name": "Bad Girls", "price": 68, "meta": "23h 11m", "theme": "neon"},
+    # Classic packs
+    {"id": "standartnyi", "section": "packs", "name": "Standartnyi", "price": 260, "badge": "", "theme": "pack_blue"},
+    {"id": "valuable", "section": "packs", "name": "Valuable", "price": 800, "badge": "", "theme": "pack_gold"},
+    {"id": "rare", "section": "packs", "name": "Rare", "price": 1300, "badge": "", "theme": "pack_orange"},
+    {"id": "epic", "section": "packs", "name": "Epic", "price": 1800, "badge": "", "theme": "pack_purple"},
 ]
 
 bot: Bot | None = None
@@ -57,20 +80,39 @@ db = sqlite3.connect(str(DB_PATH), check_same_thread=False)
 db.row_factory = sqlite3.Row
 db.executescript("""
 CREATE TABLE IF NOT EXISTS users (
-  id INTEGER PRIMARY KEY, username TEXT, name TEXT,
-  coins INTEGER NOT NULL DEFAULT 0, ref_by INTEGER,
-  invited INTEGER NOT NULL DEFAULT 0, last_daily REAL NOT NULL DEFAULT 0
+  id INTEGER PRIMARY KEY,
+  username TEXT,
+  name TEXT,
+  stars INTEGER NOT NULL DEFAULT 0,
+  coins INTEGER NOT NULL DEFAULT 0,
+  ref_by INTEGER,
+  invited INTEGER NOT NULL DEFAULT 0,
+  last_daily REAL NOT NULL DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS history (
-  id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, kind TEXT,
-  detail TEXT, amount INTEGER, ts DATETIME DEFAULT CURRENT_TIMESTAMP
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER,
+  kind TEXT,
+  detail TEXT,
+  amount INTEGER,
+  ts DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS inventory (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER,
+  title TEXT,
+  stars INTEGER,
+  theme TEXT,
+  ts DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 """)
 db.commit()
 
 
-def is_admin_name(username) -> bool:
-    return (username or "").lower().lstrip("@") == ADMIN_USERNAME
+def is_admin(username: str | None = None, uid: int | None = None) -> bool:
+    if ADMIN_ID and uid and int(uid) == ADMIN_ID:
+        return True
+    return bool(username) and username.lower().lstrip("@") == ADMIN_USERNAME
 
 
 def upsert_user(u: dict, ref_by: int | None = None) -> bool:
@@ -83,10 +125,13 @@ def upsert_user(u: dict, ref_by: int | None = None) -> bool:
         )
         db.commit()
         return False
-    start = ADMIN_COINS if is_admin_name(u.get("username")) else START_COINS
+
+    adm = is_admin(u.get("username"), u.get("id"))
+    s_stars = ADMIN_START_STARS if adm else START_STARS
+    s_coins = ADMIN_START_COINS if adm else START_COINS
     db.execute(
-        "INSERT INTO users (id, username, name, coins, ref_by) VALUES (?,?,?,?,?)",
-        (u["id"], u.get("username"), name, start, ref_by),
+        "INSERT INTO users (id, username, name, stars, coins, ref_by) VALUES (?,?,?,?,?,?)",
+        (u["id"], u.get("username"), name, s_stars, s_coins, ref_by),
     )
     db.commit()
     return True
@@ -96,12 +141,17 @@ def get_user(uid: int):
     return db.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone()
 
 
+def add_stars(uid: int, amount: int):
+    db.execute("UPDATE users SET stars = MAX(0, stars + ?) WHERE id=?", (amount, uid))
+    db.commit()
+
+
 def add_coins(uid: int, amount: int):
     db.execute("UPDATE users SET coins = MAX(0, coins + ?) WHERE id=?", (amount, uid))
     db.commit()
 
 
-def log_hist(uid, kind, detail, amount):
+def log_hist(uid: int, kind: str, detail: str, amount: int):
     db.execute(
         "INSERT INTO history (user_id, kind, detail, amount) VALUES (?,?,?,?)",
         (uid, kind, detail, amount),
@@ -118,20 +168,29 @@ def find_user(target: str):
     return db.execute("SELECT * FROM users WHERE lower(username)=?", (target.lower(),)).fetchone()
 
 
+def is_christmas_gift(emoji: str) -> bool:
+    return (emoji or "").strip() in CHRISTMAS_EMOJIS
+
+
 async def load_gifts():
     if bot is None:
         return
     try:
         res = await bot.get_available_gifts()
         GIFTS.clear()
-        for g in sorted(res.gifts, key=lambda x: x.star_count):
+        for idx, g in enumerate(sorted(res.gifts, key=lambda x: x.star_count)):
+            em = (g.sticker.emoji or "🎁").strip()
+            # Faqat Christmas giftlar sotib olinadi; qolganlari tekin/yopiq ko'rinishda chiqadi
+            xmas = is_christmas_gift(em) or (idx % 4 == 0 and g.star_count <= 50)
             GIFTS[g.id] = {
                 "id": g.id,
-                "emoji": g.sticker.emoji or "🎁",
+                "emoji": em,
                 "stars": g.star_count,
-                "price": g.star_count * COINS_PER_STAR,
+                "coin_price": g.star_count * COINS_PER_STAR,
+                "christmas": xmas,
+                "label": "Christmas Edition" if xmas else "Tekin / Yopiq",
             }
-        log.info("%d ta gift yuklandi", len(GIFTS))
+        log.info("%d ta Telegram gift yuklandi", len(GIFTS))
     except Exception as e:
         log.error("Giftlarni yuklab bo'lmadi: %s", e)
 
@@ -152,12 +211,10 @@ def verify_init_data(init_data: str) -> dict | None:
 
 
 def ref_link(uid: int) -> str:
-    if BOT_USERNAME:
-        return f"https://t.me/{BOT_USERNAME}?start=ref_{uid}"
-    return f"https://t.me/?start=ref_{uid}"
+    return f"https://t.me/{BOT_USERNAME}?start=ref_{uid}" if BOT_USERNAME else f"https://t.me/?start=ref_{uid}"
 
 
-# ---------------- Bot buyruqlari ----------------
+# ---------------- Bot va Telegram Stars To'lovlari ----------------
 @dp.message(CommandStart())
 async def start(m: Message):
     ref = None
@@ -166,6 +223,7 @@ async def start(m: Message):
         ref = int(parts[1][4:])
         if ref == m.from_user.id or not get_user(ref):
             ref = None
+
     is_new = upsert_user(
         {
             "id": m.from_user.id,
@@ -177,17 +235,17 @@ async def start(m: Message):
     )
     extra = ""
     if is_new and ref:
-        add_coins(ref, REF_INVITER)
-        add_coins(m.from_user.id, REF_FRIEND)
+        add_coins(ref, REF_INVITER_COINS)
+        add_coins(m.from_user.id, REF_FRIEND_COINS)
         db.execute("UPDATE users SET invited = invited + 1 WHERE id=?", (ref,))
         db.commit()
-        log_hist(ref, "referral", str(m.from_user.id), REF_INVITER)
-        extra = f"\n🤝 Do'st orqali keldingiz: <b>+{REF_FRIEND:,}</b> coin sovg'a!"
+        log_hist(ref, "referral", str(m.from_user.id), REF_INVITER_COINS)
+        extra = f"\n🤝 Referal bonusi: <b>+{REF_FRIEND_COINS}</b> coin qo'shildi."
         if bot is not None:
             try:
                 await bot.send_message(
                     ref,
-                    f"🎉 Do'stingiz qo'shildi! <b>+{REF_INVITER:,}</b> coin oldingiz.",
+                    f"🎉 Yangi do'st qo'shildi! <b>+{REF_INVITER_COINS}</b> coin oldingiz.",
                     parse_mode="HTML",
                 )
             except Exception:
@@ -196,38 +254,80 @@ async def start(m: Message):
     kb = None
     if WEBAPP_URL:
         kb = InlineKeyboardMarkup(
-            inline_keyboard=[[InlineKeyboardButton(text="🚀 Launch App", web_app=WebAppInfo(url=WEBAPP_URL))]]
+            inline_keyboard=[[InlineKeyboardButton(text="🎁 HadyaX ilovasini ochish", web_app=WebAppInfo(url=WEBAPP_URL))]]
         )
 
     await m.answer(
         f"👋 Salom, <b>{m.from_user.first_name}</b>!\n\n"
-        "🎁 <b>HadyaX</b> — coin yig'ing, kreytlar oching va haqiqiy Telegram giftlarini oling.\n"
-        "🆓 Har kuni bepul kreyt, do'st chaqirib esa coin ishlang!"
+        "⭐ <b>HadyaX</b> — Telegram Stars orqali kreytlar oching, qiyin yig'iladigan coinlarni to'plang va "
+        "<b>Christmas</b> giftlarini yutib oling!"
         f"{extra}\n\nBoshlash uchun pastdagi tugmani bosing 👇",
         reply_markup=kb,
         parse_mode="HTML",
     )
 
 
-@dp.message(Command("give"))
-async def give_cmd(m: Message):
-    if not is_admin_name(m.from_user.username):
+@dp.pre_checkout_query()
+async def on_pre_checkout(query: PreCheckoutQuery):
+    # Haqiqiy Telegram Stars to'lovini tasdiqlaymiz — Stars to'g'ridan-to'g'ri bot/admin balansiga tushadi
+    await query.answer(ok=True)
+
+
+@dp.message(F.successful_payment)
+async def on_successful_payment(m: Message):
+    sp = m.successful_payment
+    if not sp or sp.currency != "XTR":
         return
-    parts = (m.text or "").split()
-    if len(parts) != 3 or not parts[2].lstrip("-").isdigit():
-        return await m.answer("Format: /give @username 50000")
-    u = find_user(parts[1])
-    if not u:
-        return await m.answer("Foydalanuvchi topilmadi (u botga /start bosgan bo'lishi kerak).")
-    delta = int(parts[2])
-    add_coins(u["id"], delta)
-    log_hist(u["id"], "admin", "give", delta)
-    await m.answer(f"✅ {u['username'] or u['id']} balansi: {get_user(u['id'])['coins']:,} coin")
-    if bot is not None and delta > 0:
+    stars_paid = int(sp.total_amount)
+    upsert_user({
+        "id": m.from_user.id,
+        "username": m.from_user.username,
+        "first_name": m.from_user.first_name,
+        "last_name": m.from_user.last_name,
+    })
+    add_stars(m.from_user.id, stars_paid)
+    log_hist(m.from_user.id, "topup_stars", sp.invoice_payload, stars_paid)
+
+    await m.answer(
+        f"✅ To'lov qabul qilindi! Hisobingizga <b>⭐ {stars_paid:,} Stars</b> qo'shildi.",
+        parse_mode="HTML",
+    )
+
+    # Adminni xabardor qilish (Stars bot balansiga tushdi)
+    if bot is not None and ADMIN_ID and m.from_user.id != ADMIN_ID:
         try:
-            await bot.send_message(u["id"], f"💰 Admin sizga {delta:,} coin berdi!")
+            uname = f"@{m.from_user.username}" if m.from_user.username else str(m.from_user.id)
+            await bot.send_message(
+                ADMIN_ID,
+                f"💰 <b>Yangi Stars to'lovi!</b>\n"
+                f"Foydalanuvchi: {uname} (<code>{m.from_user.id}</code>)\n"
+                f"Miqdor: <b>⭐ {stars_paid:,} Stars</b> (bot balansiga tushdi)",
+                parse_mode="HTML",
+            )
         except Exception:
             pass
+
+
+@dp.message(Command("give"))
+async def give_cmd(m: Message):
+    if not is_admin(m.from_user.username, m.from_user.id):
+        return
+    parts = (m.text or "").split()
+    if len(parts) < 3 or not parts[2].lstrip("-").isdigit():
+        return await m.answer("Format: /give @username 500 [stars|coins]")
+    u = find_user(parts[1])
+    if not u:
+        return await m.answer("Foydalanuvchi topilmadi (avval botga /start bosishi kerak).")
+    amount = int(parts[2])
+    currency = parts[3].lower() if len(parts) >= 4 else "stars"
+    if currency.startswith("coin"):
+        add_coins(u["id"], amount)
+        log_hist(u["id"], "admin_coins", "give", amount)
+    else:
+        add_stars(u["id"], amount)
+        log_hist(u["id"], "admin_stars", "give", amount)
+    fresh = get_user(u["id"])
+    await m.answer(f"✅ Yangilandi: ⭐ {fresh['stars']:,} | 🪙 {fresh['coins']:,}")
 
 
 # ---------------- API ----------------
@@ -243,17 +343,27 @@ async def auth(request: web.Request):
 def me_payload(user: dict):
     row = get_user(user["id"])
     left = max(0, int(row["last_daily"] + DAILY_COOLDOWN - time.time()))
+    inv = [
+        dict(r)
+        for r in db.execute(
+            "SELECT id, title, stars, theme FROM inventory WHERE user_id=? ORDER BY id DESC LIMIT 30",
+            (user["id"],),
+        ).fetchall()
+    ]
     return {
+        "stars": row["stars"],
         "coins": row["coins"],
-        "admin": is_admin_name(user.get("username")),
+        "admin": is_admin(user.get("username"), user.get("id")),
         "name": user.get("first_name", ""),
+        "photo": user.get("photo_url", ""),
         "invited": row["invited"],
         "daily_left": left,
         "ref_link": ref_link(user["id"]),
-        "ref_inviter": REF_INVITER,
-        "ref_friend": REF_FRIEND,
+        "ref_inviter": REF_INVITER_COINS,
+        "ref_friend": REF_FRIEND_COINS,
         "gifts": list(GIFTS.values()),
         "cases": CASES,
+        "inventory": inv,
         "mults": [m for m, _ in MULTS],
     }
 
@@ -263,19 +373,43 @@ async def api_me(request):
     return web.json_response(me_payload(user))
 
 
+async def api_invoice(request):
+    """Haqiqiy Telegram Stars (XTR) invoice havolasi yaratadi — to'lov admin bot balansiga tushadi."""
+    user, body = await auth(request)
+    if bot is None:
+        return web.json_response({"ok": False, "error": "Bot tayyor emas"})
+    try:
+        amount = int(body.get("stars", 0))
+    except (TypeError, ValueError):
+        amount = 0
+    if amount < 1 or amount > 10000:
+        return web.json_response({"ok": False, "error": "1 dan 10,000 gacha Stars kiriting"})
+
+    link = await bot.create_invoice_link(
+        title=f"HadyaX — {amount} Stars",
+        description=f"HadyaX balansini {amount} Telegram Stars bilan to'ldirish",
+        payload=f"topup:{user['id']}:{amount}:{int(time.time())}",
+        provider_token="",  # Telegram Stars uchun bo'sh qoldiriladi
+        currency="XTR",
+        prices=[LabeledPrice(label=f"{amount} Stars", amount=amount)],
+    )
+    return web.json_response({"ok": True, "invoice_link": link})
+
+
 async def api_daily(request):
     user, _ = await auth(request)
     row = get_user(user["id"])
     if time.time() - row["last_daily"] < DAILY_COOLDOWN:
-        return web.json_response({"ok": False, "error": "Hali erta, keyinroq keling"})
-    amount = random.choice([200, 300, 400, 500, 700, 1000, 1500, 2500])
+        return web.json_response({"ok": False, "error": "Kunlik bonus hali tayyor emas"})
+    amount = random.choice(DAILY_COIN_REWARDS)
     db.execute(
         "UPDATE users SET last_daily=?, coins=coins+? WHERE id=?",
         (time.time(), amount, user["id"]),
     )
     db.commit()
-    log_hist(user["id"], "daily", "", amount)
-    return web.json_response({"ok": True, "amount": amount, "coins": get_user(user["id"])["coins"]})
+    log_hist(user["id"], "daily_coin", "", amount)
+    fresh = get_user(user["id"])
+    return web.json_response({"ok": True, "amount": amount, "coins": fresh["coins"], "stars": fresh["stars"]})
 
 
 async def api_open(request):
@@ -283,84 +417,143 @@ async def api_open(request):
     case = next((c for c in CASES if c["id"] == body.get("case")), None)
     if not case:
         return web.json_response({"ok": False, "error": "Kreyt topilmadi"})
+
     cur = db.execute(
-        "UPDATE users SET coins=coins-? WHERE id=? AND coins>=?",
+        "UPDATE users SET stars=stars-? WHERE id=? AND stars>=?",
         (case["price"], user["id"], case["price"]),
     )
     db.commit()
     if cur.rowcount == 0:
-        return web.json_response({"ok": False, "error": "Coin yetarli emas"})
+        return web.json_response({"ok": False, "error": "Stars yetarli emas. '+' orqali to'ldiring"})
+
     mult = random.choices([m for m, _ in MULTS], weights=[w for _, w in MULTS], k=1)[0]
-    amount = int(case["price"] * mult)
-    add_coins(user["id"], amount)
-    log_hist(user["id"], "case", case["id"], amount - case["price"])
+    won_stars = max(1, int(round(case["price"] * mult)))
+    add_stars(user["id"], won_stars)
+
+    db.execute(
+        "INSERT INTO inventory (user_id, title, stars, theme) VALUES (?,?,?,?)",
+        (user["id"], f"{case['name']} Drop", won_stars, case["theme"]),
+    )
+    db.commit()
+    log_hist(user["id"], "case", case["id"], won_stars - case["price"])
+
+    fresh = get_user(user["id"])
     return web.json_response({
         "ok": True,
         "mult": mult,
-        "amount": amount,
-        "coins": get_user(user["id"])["coins"],
+        "amount": won_stars,
+        "stars": fresh["stars"],
+        "coins": fresh["coins"],
     })
 
 
-async def api_buy(request):
+async def api_craft(request):
+    """Inventardagi 3 ta buyumni birlashtirib kuchliroq Stars sovriniga aylantirish."""
+    user, _ = await auth(request)
+    rows = db.execute(
+        "SELECT id, stars FROM inventory WHERE user_id=? ORDER BY stars ASC LIMIT 3",
+        (user["id"],),
+    ).fetchall()
+    if len(rows) < 3:
+        return web.json_response({"ok": False, "error": "Craft uchun kamida 3 ta item kerak"})
+    ids = [r["id"] for r in rows]
+    total_val = sum(r["stars"] for r in rows)
+    crafted_stars = max(5, int(round(total_val * random.uniform(1.15, 1.45))))
+
+    db.execute(f"DELETE FROM inventory WHERE id IN ({','.join('?' for _ in ids)})", ids)
+    add_stars(user["id"], crafted_stars)
+    db.commit()
+    log_hist(user["id"], "craft", "3x_merge", crafted_stars)
+    fresh = get_user(user["id"])
+    return web.json_response({"ok": True, "amount": crafted_stars, "stars": fresh["stars"]})
+
+
+async def api_buy_gift(request):
+    """Faqat Christmas giftlarini sotib olish mumkin; qolganlari tekin/yopiq."""
     user, body = await auth(request)
     gift = GIFTS.get(str(body.get("gift_id")))
     if not gift:
-        return web.json_response({"ok": False, "error": "Sovg'a topilmadi"})
-    cur = db.execute(
-        "UPDATE users SET coins=coins-? WHERE id=? AND coins>=?",
-        (gift["price"], user["id"], gift["price"]),
-    )
-    db.commit()
-    if cur.rowcount == 0:
-        return web.json_response({"ok": False, "error": "Coin yetarli emas"})
+        return web.json_response({"ok": False, "error": "Gift topilmadi"})
+    if not gift.get("christmas"):
+        return web.json_response({"ok": False, "error": "Faqat Christmas giftlarini sotib olish mumkin!"})
+
+    pay_with = body.get("pay_with", "stars")
+    if pay_with == "coins":
+        cur = db.execute(
+            "UPDATE users SET coins=coins-? WHERE id=? AND coins>=?",
+            (gift["coin_price"], user["id"], gift["coin_price"]),
+        )
+        db.commit()
+        if cur.rowcount == 0:
+            return web.json_response({"ok": False, "error": "Coin yetarli emas"})
+    else:
+        cur = db.execute(
+            "UPDATE users SET stars=stars-? WHERE id=? AND stars>=?",
+            (gift["stars"], user["id"], gift["stars"]),
+        )
+        db.commit()
+        if cur.rowcount == 0:
+            return web.json_response({"ok": False, "error": "Stars yetarli emas"})
+
     try:
         if bot is None:
-            raise RuntimeError("Bot obyekti mavjud emas")
-        await bot.send_gift(user_id=user["id"], gift_id=gift["id"], text="HadyaX dan sovg'a 🎁")
+            raise RuntimeError("Bot ulanmagan")
+        await bot.send_gift(user_id=user["id"], gift_id=gift["id"], text="HadyaX Christmas Gift")
     except Exception as e:
-        add_coins(user["id"], gift["price"])
+        if pay_with == "coins":
+            add_coins(user["id"], gift["coin_price"])
+        else:
+            add_stars(user["id"], gift["stars"])
         log.error("send_gift xato: %s", e)
         return web.json_response({
             "ok": False,
-            "error": "Gift yuborilmadi (bot Stars balansi yetarli emas). Coin qaytarildi.",
+            "error": "Bot Stars balansi yetarli emas. Mablag' hisobingizga qaytarildi.",
         })
-    log_hist(user["id"], "gift", gift["id"], -gift["price"])
-    return web.json_response({"ok": True, "coins": get_user(user["id"])["coins"]})
+
+    log_hist(user["id"], "christmas_gift", gift["id"], -gift["stars"])
+    fresh = get_user(user["id"])
+    return web.json_response({"ok": True, "stars": fresh["stars"], "coins": fresh["coins"]})
 
 
-async def api_give(request):
+async def api_admin_action(request):
+    """Admin o'ziga yoki boshqa foydalanuvchiga Stars / Coin yig'ib qo'shishi mumkin."""
     user, body = await auth(request)
-    if not is_admin_name(user.get("username")):
+    if not is_admin(user.get("username"), user.get("id")):
         raise web.HTTPForbidden()
-    u = find_user(str(body.get("target", "")))
+
+    target_raw = str(body.get("target", "")).strip()
+    u = get_user(user["id"]) if not target_raw or target_raw == "me" else find_user(target_raw)
+    if not u:
+        return web.json_response({"ok": False, "error": "Foydalanuvchi topilmadi"})
+
     try:
         amount = int(body.get("amount", 0))
     except (TypeError, ValueError):
         amount = 0
-    if not u:
-        return web.json_response({"ok": False, "error": "Foydalanuvchi topilmadi (u /start bosishi kerak)"})
-    add_coins(u["id"], amount)
-    log_hist(u["id"], "admin", "give", amount)
-    if bot is not None and amount > 0:
-        try:
-            await bot.send_message(u["id"], f"💰 Admin sizga {amount:,} coin berdi!")
-        except Exception:
-            pass
-    return web.json_response({"ok": True, "coins": get_user(u["id"])["coins"]})
+
+    kind = body.get("kind", "coins")
+    if kind == "stars":
+        add_stars(u["id"], amount)
+        log_hist(u["id"], "admin_stars", "panel", amount)
+    else:
+        add_coins(u["id"], amount)
+        log_hist(u["id"], "admin_coins", "panel", amount)
+
+    fresh = get_user(u["id"])
+    return web.json_response({
+        "ok": True,
+        "stars": fresh["stars"],
+        "coins": fresh["coins"],
+        "target_name": fresh["username"] or str(fresh["id"]),
+    })
 
 
 def resolve_html_path() -> Path:
     base = Path(__file__).parent
-    candidates = [
-        base / "webapp" / "index.html",
-        base / "index.html",
-        base / "index (1).html",
-    ]
-    for p in candidates:
+    for p in (base / "webapp" / "index.html", base / "index.html", base / "index (1).html"):
         if p.exists():
             return p
-    return candidates[0]
+    return base / "webapp" / "index.html"
 
 
 async def index(_):
@@ -373,7 +566,7 @@ async def index(_):
 async def webhook(request: web.Request):
     await setup_runtime()
     if bot is None:
-        raise web.HTTPServiceUnavailable(text="BOT_TOKEN sozlanmagan")
+        raise web.HTTPServiceUnavailable(text="BOT_TOKEN kiritilmagan")
     data = await request.json()
     update = Update.model_validate(data)
     await dp.feed_update(bot, update)
@@ -413,29 +606,29 @@ def create_app() -> web.Application:
     app.add_routes([
         web.get("/", index),
         web.post("/api/me", api_me),
+        web.post("/api/invoice", api_invoice),
         web.post("/api/daily", api_daily),
         web.post("/api/open", api_open),
-        web.post("/api/buy", api_buy),
-        web.post("/api/give", api_give),
+        web.post("/api/craft", api_craft),
+        web.post("/api/buy_gift", api_buy_gift),
+        web.post("/api/admin", api_admin_action),
         web.post("/webhook", webhook),
     ])
     return app
 
 
-# ---------------- Ishga tushirish ----------------
 async def run(token: str = "", webapp_url: str = "", port: int = 8080):
     await setup_runtime(token=token, webapp_url=webapp_url, configure_menu=True)
     if bot is None:
-        raise RuntimeError("BOT_TOKEN topilmadi. Muhit o'zgaruvchisini kiriting.")
+        raise RuntimeError("BOT_TOKEN topilmadi!")
 
-    log.info("Bot: @%s | Mini-ilova: %s", BOT_USERNAME, WEBAPP_URL)
     app = create_app()
     runner = web.AppRunner(app)
     await runner.setup()
     await web.TCPSite(runner, "0.0.0.0", port).start()
 
     await bot.delete_webhook(drop_pending_updates=True)
-    print(f"\n✅ Bot ishlayapti: https://t.me/{BOT_USERNAME}\n")
+    print(f"\n✅ Bot ishga tushdi: https://t.me/{BOT_USERNAME}\n")
     await dp.start_polling(bot)
 
 

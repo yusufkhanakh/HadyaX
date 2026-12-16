@@ -12,7 +12,7 @@ export default async function handler(req, res) {
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   if (!cfg.TOKEN) {
     return res.status(500).send(page(false, 'BOT_TOKEN topilmadi', [
-      'Vercel &rarr; Settings &rarr; Environment Variables ga <b>BOT_TOKEN</b> nomi bilan @BotFather bergan tokenni qo\'shing, so\'ng <b>Redeploy</b> qiling.']));
+      'Vercel &rarr; Settings &rarr; Environment Variables ga <b>9214641185:AAE9JWRIHC-Tdkr9tmCVxD7WYEcZdfzgmqc</b> nomi bilan @BotFather bergan tokenni qo\'shing, so\'ng <b>Redeploy</b> qiling.']));
   }
   try {
     await init();

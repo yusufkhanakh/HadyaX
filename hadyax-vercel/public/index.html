@@ -1,0 +1,774 @@
+<!doctype html>
+<html lang="uz" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>HadyaX</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie_light.min.js"></script>
+<style>
+:root{
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",system-ui,sans-serif;
+  --blue:#0a84ff;--green:#30d158;--red:#ff453a;--gold:#ffd60a;--orange:#ff9f0a;--purple:#bf5af2;--pink:#ff375f;--teal:#64d2ff;
+  --bg:#000;--card:#1c1c1e;--card2:#2c2c2e;--sep:rgba(84,84,88,.55);
+  --t1:#fff;--t2:rgba(235,235,245,.62);--t3:rgba(235,235,245,.3);
+  --glass:rgba(30,30,32,.72);--fill:rgba(120,120,128,.24);--shadow:0 10px 30px rgba(0,0,0,.45);
+  --sa-top:calc(var(--tg-content-safe-area-inset-top,0px) + var(--tg-safe-area-inset-top,0px));
+  --sa-bot:max(env(safe-area-inset-bottom,0px),var(--tg-safe-area-inset-bottom,0px));
+  --spring:cubic-bezier(.32,.72,0,1);
+}
+[data-theme=light]{
+  --blue:#007aff;--green:#34c759;--red:#ff3b30;--gold:#f5a700;--orange:#ff9500;--purple:#af52de;--pink:#ff2d55;--teal:#32ade6;
+  --bg:#f2f2f7;--card:#fff;--card2:#f2f2f7;--sep:rgba(60,60,67,.2);
+  --t1:#000;--t2:rgba(60,60,67,.62);--t3:rgba(60,60,67,.3);
+  --glass:rgba(250,250,252,.78);--fill:rgba(120,120,128,.12);--shadow:0 10px 30px rgba(0,0,0,.12);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg)}
+body{font-family:var(--font);color:var(--t1);min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased;
+  padding-bottom:calc(96px + var(--sa-bot));font-size:17px;letter-spacing:-.01em}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(70% 38% at 50% -6%,rgba(139,92,246,.30),transparent 70%),radial-gradient(50% 30% at 100% 18%,rgba(10,132,255,.14),transparent 70%)}
+[data-theme=light] body::before{background:radial-gradient(70% 38% at 50% -6%,rgba(139,92,246,.14),transparent 70%)}
+button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.ic{width:1em;height:1em;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ic.f{fill:currentColor;stroke:none}
+.ic.px{width:22px;height:22px}
+
+/* ---- top bar ---- */
+.bar{position:sticky;top:0;z-index:30;height:calc(52px + var(--sa-top));padding:var(--sa-top) 16px 0;display:flex;align-items:center;justify-content:space-between}
+.bar::before{content:"";position:absolute;inset:0;background:var(--glass);backdrop-filter:blur(24px) saturate(1.8);-webkit-backdrop-filter:blur(24px) saturate(1.8);
+  border-bottom:.5px solid var(--sep);opacity:0;transition:opacity .25s}
+.bar.sc::before{opacity:1}
+.bar>*{position:relative}
+.stitle{position:absolute!important;left:50%;transform:translateX(-50%);font-weight:600;font-size:17px;opacity:0;transition:opacity .25s}
+.bar.sc .stitle{opacity:1}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:17px}
+.brand svg{width:30px;height:30px}
+.bal{display:flex;align-items:center;gap:7px;padding:6px 13px 6px 7px;border-radius:999px;background:var(--glass);
+  backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6);border:.5px solid var(--sep);font-weight:700;font-size:16px;font-variant-numeric:tabular-nums}
+.bal .ic{width:24px;height:24px}
+h1.lt{font-size:34px;font-weight:700;letter-spacing:.37px;margin:2px 20px 4px}
+.lead{margin:0 20px 18px;color:var(--t2);font-size:15px;line-height:1.4}
+h3.sec{margin:6px 20px 8px;font-size:13px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:.04em}
+
+.panel{display:none}
+.panel.on{display:block;animation:pin .42s var(--spring) both}
+@keyframes pin{from{opacity:0;transform:translateY(14px)}}
+
+/* ---- grouped list ---- */
+.group{margin:0 16px 22px;background:var(--card);border-radius:18px;overflow:hidden}
+.row{display:flex;align-items:center;gap:13px;padding:12px 16px;min-height:60px;position:relative;width:100%;text-align:left}
+.row+.row::before{content:"";position:absolute;left:61px;right:0;top:0;height:.5px;background:var(--sep)}
+.row.noic+.row::before,.row.noic::before{left:16px}
+.tile{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;color:#fff;flex:none;font-size:19px}
+.rt{flex:1;min-width:0}
+.rt b{display:block;font-weight:600;font-size:16px}
+.rt small{display:block;color:var(--t2);font-size:13px;margin-top:1px}
+.rv{color:var(--t2);font-size:16px;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:6px}
+.chev{width:14px;height:14px;color:var(--t3);stroke-width:2.4}
+
+.cap{height:34px;padding:0 16px;border-radius:17px;font-weight:600;font-size:15px;background:var(--blue);color:#fff;min-width:78px;transition:transform .15s,opacity .2s}
+.cap:active{transform:scale(.94)}
+.cap:disabled{background:var(--fill);color:var(--t2);font-variant-numeric:tabular-nums}
+
+.btn{width:100%;height:52px;border-radius:15px;font-weight:600;font-size:17px;display:flex;align-items:center;justify-content:center;gap:8px;
+  background:var(--blue);color:#fff;transition:transform .15s,opacity .2s,filter .2s;position:relative}
+.btn:active{transform:scale(.975)}
+.btn.tint{background:color-mix(in srgb,var(--blue) 16%,transparent);color:var(--blue)}
+.btn.star{background:linear-gradient(135deg,#ffb800,#ff8a00);color:#241500}
+.btn.plain{background:var(--card2);color:var(--t1)}
+.btn:disabled{opacity:.42;pointer-events:none}
+.btn .ic{font-size:20px}
+.btn.busy{pointer-events:none;color:transparent!important}
+.btn.busy::after{content:"";position:absolute;width:20px;height:20px;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.stack{padding:0 16px;display:grid;gap:10px}
+
+/* ---- tap ---- */
+.stage{position:relative;width:min(78vw,300px);aspect-ratio:1;margin:8px auto 6px;display:grid;place-items:center;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.stage svg.ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.ring circle{fill:none;stroke-width:7;stroke-linecap:round}
+.ring .tr{stroke:var(--fill)}
+.ring .pr{stroke:url(#ringg);transition:stroke-dashoffset .25s ease-out;filter:drop-shadow(0 0 8px rgba(255,170,0,.55))}
+.coinbtn{width:80%;aspect-ratio:1;border-radius:50%;cursor:pointer;transition:filter .5s,opacity .5s;will-change:transform;position:relative;touch-action:manipulation}
+.coinbtn svg{width:100%;height:100%;display:block;filter:drop-shadow(0 22px 34px rgba(255,160,0,.32)) drop-shadow(0 6px 10px rgba(0,0,0,.4));pointer-events:none}
+.stage.done .coinbtn{filter:grayscale(.9) brightness(.65);opacity:.75}
+.stage.done .ring .pr{opacity:0}
+.glow{position:absolute;inset:6%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,196,0,.34),transparent);filter:blur(24px);animation:breathe 3.6s ease-in-out infinite;pointer-events:none}
+@keyframes breathe{50%{transform:scale(1.12);opacity:.65}}
+.stage.done .glow{display:none}
+.fl{position:fixed;z-index:70;pointer-events:none;font-weight:800;font-size:30px;color:var(--gold);text-shadow:0 2px 14px rgba(255,160,0,.7),0 1px 0 rgba(0,0,0,.25);font-variant-numeric:tabular-nums}
+.tapinfo{text-align:center;margin-bottom:24px}
+.tapinfo b{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.tapinfo div{color:var(--t2);font-size:14px;margin-top:3px;font-variant-numeric:tabular-nums}
+
+/* ---- cards grid ---- */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 16px}
+.gcard{background:var(--card);border-radius:22px;padding:14px 10px 14px;display:flex;flex-direction:column;align-items:center;gap:9px;position:relative;
+  transition:transform .25s var(--spring);animation:pin .5s var(--spring) both;overflow:hidden}
+.gcard:active{transform:scale(.96)}
+.gcard::before{content:"";position:absolute;left:50%;top:-10%;width:120%;aspect-ratio:1;transform:translateX(-50%);background:radial-gradient(closest-side,var(--gl,rgba(10,132,255,.22)),transparent);pointer-events:none}
+.stk{position:relative;width:104px;height:104px}
+.stk>*{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.stk .poster{transition:opacity .35s}
+.stk.live .poster{opacity:0}
+.stk.big{width:170px;height:170px;margin:0 auto}
+.price{display:flex;align-items:center;gap:6px;font-weight:700;font-size:16px;font-variant-numeric:tabular-nums;position:relative}
+.price .ic{width:19px;height:19px}
+.subp{display:flex;align-items:center;gap:4px;color:var(--t2);font-size:12.5px;margin-top:-5px;position:relative}
+.subp .ic{width:13px;height:13px}
+.badge{position:absolute;top:10px;left:10px;z-index:2;font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:8px;background:rgba(255,159,10,.18);color:var(--orange);letter-spacing:.02em}
+.seg{margin:0 16px 14px;display:flex;background:var(--fill);border-radius:10px;padding:2px}
+.seg button{flex:1;height:32px;border-radius:8px;font-size:14px;font-weight:600;color:var(--t1);transition:background .2s,box-shadow .2s}
+.seg button.on{background:var(--card2);box-shadow:0 2px 6px rgba(0,0,0,.25)}
+[data-theme=light] .seg button.on{background:#fff}
+.sk{background:linear-gradient(100deg,var(--card) 30%,var(--card2) 50%,var(--card) 70%);background-size:300% 100%;animation:shim 1.4s linear infinite;border-radius:22px;height:188px}
+@keyframes shim{to{background-position:-300% 0}}
+.empty{grid-column:1/3;text-align:center;color:var(--t2);padding:46px 24px;font-size:15px}
+
+/* crate */
+.crate{width:112px;height:112px;animation:bob 4s ease-in-out infinite;filter:drop-shadow(0 14px 18px rgba(0,0,0,.4));position:relative}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.cname{font-weight:700;font-size:16px;position:relative;margin-top:-2px}
+
+/* friends */
+.hero{text-align:center;padding:4px 28px 6px}
+.hero svg.mas{width:150px;height:150px;animation:bob 3.4s ease-in-out infinite}
+.hero h2{font-size:24px;font-weight:700;margin:6px 0 6px;letter-spacing:.2px}
+.hero p{color:var(--t2);font-size:15px;line-height:1.45}
+.hero p b{color:var(--gold)}
+.blink{transform-origin:center;animation:blink 4.2s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}96.5%{transform:scaleY(.08)}}
+
+/* inputs */
+.inp{width:100%;padding:15px 16px;background:transparent;border:0;outline:0;color:var(--t1);font:inherit;font-size:17px}
+.inp::placeholder{color:var(--t3)}
+
+/* ---- tab bar ---- */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:space-around;padding:8px 6px calc(6px + var(--sa-bot));
+  background:var(--glass);backdrop-filter:blur(28px) saturate(1.8);-webkit-backdrop-filter:blur(28px) saturate(1.8);border-top:.5px solid var(--sep)}
+.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:600;color:var(--t2);padding:4px 0;transition:color .2s;max-width:96px}
+.tabs button .ic{font-size:27px;transition:transform .35s var(--spring)}
+.tabs button .ic .fl2{fill:currentColor;fill-opacity:0;transition:fill-opacity .25s}
+.tabs button.on{color:var(--blue)}
+.tabs button.on .ic{transform:scale(1.08) translateY(-1px)}
+.tabs button.on .ic .fl2{fill-opacity:.2}
+.tabs button:active .ic{transform:scale(.88)}
+
+/* ---- sheet ---- */
+.ov{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .35s}
+.ov.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:61;background:var(--card);border-radius:30px 30px 0 0;transform:translateY(106%);
+  transition:transform .5s var(--spring);max-height:94vh;overflow:auto;padding:0 18px calc(20px + var(--sa-bot));box-shadow:0 -10px 50px rgba(0,0,0,.35)}
+.sheet.on{transform:none}
+.sheet.drag{transition:none}
+.gr{padding:9px 0 14px;touch-action:none;position:sticky;top:0;background:var(--card);z-index:3}
+.gr i{display:block;width:38px;height:5px;border-radius:3px;background:var(--t3);margin:0 auto}
+.sh-t{text-align:center;margin-bottom:4px}
+.sh-t h2{font-size:22px;font-weight:700}
+.sh-t p{color:var(--t2);font-size:14px;margin-top:3px}
+.close{position:absolute;right:14px;top:9px;width:30px;height:30px;border-radius:50%;background:var(--fill);color:var(--t2);display:grid;place-items:center;z-index:4}
+.close .ic{width:14px;height:14px;stroke-width:2.6}
+.sub-group{margin:16px 0;background:var(--card2);border-radius:16px;overflow:hidden}
+.sub-group .row{min-height:52px}
+.sub-group .row+.row::before{left:16px}
+.gift-hint{color:var(--t2);font-size:13px;text-align:center;margin-top:10px;line-height:1.4}
+
+/* roulette */
+.roul{position:relative;height:124px;overflow:hidden;border-radius:18px;background:var(--card2);margin:18px 0 14px}
+.roul::before,.roul::after{content:"";position:absolute;top:0;bottom:0;width:70px;z-index:2;pointer-events:none}
+.roul::before{left:0;background:linear-gradient(90deg,var(--card2),transparent)}
+.roul::after{right:0;background:linear-gradient(-90deg,var(--card2),transparent)}
+.mark{position:absolute;left:50%;top:6px;bottom:6px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--gold);z-index:3;box-shadow:0 0 16px var(--gold)}
+.strip{display:flex;gap:8px;padding:14px 0;will-change:transform}
+.rt2{flex:0 0 92px;height:96px;border-radius:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-weight:700;background:var(--card);border:1.5px solid var(--bd,transparent);font-variant-numeric:tabular-nums}
+.rt2 .ic{width:22px;height:22px}
+.rt2 small{font-size:11px;color:var(--t2);font-weight:600}
+.win{min-height:78px;text-align:center}
+.win small{color:var(--t2);font-size:14px}
+.win b{display:flex;align-items:center;justify-content:center;gap:8px;font-size:34px;font-weight:800;color:var(--gold);animation:pop .55s var(--spring) both}
+.win b .ic{width:34px;height:34px}
+@keyframes pop{from{transform:scale(.5);opacity:0}}
+
+/* toast / particles */
+.toast{position:fixed;left:50%;top:calc(var(--sa-top) + 10px);transform:translate(-50%,-160%);z-index:99;display:flex;align-items:center;gap:10px;
+  padding:12px 18px 12px 14px;border-radius:999px;background:var(--glass);backdrop-filter:blur(28px) saturate(1.8);-webkit-backdrop-filter:blur(28px) saturate(1.8);
+  box-shadow:var(--shadow);border:.5px solid var(--sep);width:max-content;max-width:calc(100vw - 32px);font-size:15px;font-weight:600;transition:transform .5s var(--spring)}
+.toast.show{transform:translate(-50%,0)}
+.toast .ic{width:22px;height:22px;stroke-width:2.4}
+.toast.ok .ic{color:var(--green)}.toast.err .ic{color:var(--red)}
+.pt{position:fixed;z-index:90;pointer-events:none;width:9px;height:14px;border-radius:3px}
+.notg{position:fixed;inset:0;z-index:200;background:var(--bg);display:none;align-items:center;justify-content:center;text-align:center;padding:30px;color:var(--t2);font-size:16px;line-height:1.5}
+.notg b{display:block;color:var(--t1);font-size:22px;margin-bottom:8px}
+</style>
+</head>
+<body>
+
+<!-- ============ SVG belgilar ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="gcoin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1a8"/><stop offset=".5" stop-color="#ffc400"/><stop offset="1" stop-color="#e08a00"/></linearGradient>
+  <linearGradient id="gstar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe066"/><stop offset="1" stop-color="#ff9500"/></linearGradient>
+  <linearGradient id="mb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b79cff"/><stop offset="1" stop-color="#6d28d9"/></linearGradient>
+  <linearGradient id="ringg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe066"/><stop offset="1" stop-color="#ff8a00"/></linearGradient>
+
+  <symbol id="i-starm" viewBox="0 0 24 24"><path d="M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.4 7.1L12 17.7 5.6 21.2 7 14.1 1.8 9.2l7.1-.9z"/></symbol>
+  <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="url(#gcoin)"/><circle cx="12" cy="12" r="8.2" fill="none" stroke="#b86e00" stroke-opacity=".55" stroke-width="1.3"/><path d="M12 6.6l1.7 3.6 3.9.5-2.9 2.7.8 3.9L12 15.3 8.5 17.3l.8-3.9-2.9-2.7 3.9-.5z" fill="#fff6c9" fill-opacity=".95"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.4 7.1L12 17.7 5.6 21.2 7 14.1 1.8 9.2l7.1-.9z" fill="url(#gstar)"/></symbol>
+  <symbol id="i-tab-coin" viewBox="0 0 24 24"><circle class="fl2" cx="12" cy="12" r="9.2"/><circle cx="12" cy="12" r="9.2"/><circle cx="12" cy="12" r="5.4"/></symbol>
+  <symbol id="i-tab-gift" viewBox="0 0 24 24"><rect class="fl2" x="3.3" y="8" width="17.4" height="4.2" rx="1.2"/><rect x="3.3" y="8" width="17.4" height="4.2" rx="1.2"/><path d="M5 12.2V19a2 2 0 002 2h10a2 2 0 002-2v-6.8M12 8v13M7.8 8C6 8 5 6.8 5 5.6S6 3.5 7.3 3.5C10 3.5 12 8 12 8s2-4.5 4.7-4.5C18 3.5 19 4.4 19 5.6S18 8 16.2 8"/></symbol>
+  <symbol id="i-tab-cube" viewBox="0 0 24 24"><path class="fl2" d="M12 2.6l8.4 4.7v9.4L12 21.4l-8.4-4.7V7.3z"/><path d="M12 2.6l8.4 4.7v9.4L12 21.4l-8.4-4.7V7.3z"/><path d="M3.8 7.4L12 12l8.2-4.6M12 12v9.2"/></symbol>
+  <symbol id="i-tab-users" viewBox="0 0 24 24"><circle class="fl2" cx="9" cy="8" r="3.6"/><circle cx="9" cy="8" r="3.6"/><path d="M2.5 20.2c0-3.6 3-6 6.5-6s6.5 2.4 6.5 6M16.2 4.5a3.6 3.6 0 010 7M18.5 14.4c2 .8 3 2.6 3 5.8"/></symbol>
+  <symbol id="i-tab-shield" viewBox="0 0 24 24"><path class="fl2" d="M12 2.8l8 3v6c0 4.6-3.2 7.8-8 9.4-4.8-1.6-8-4.8-8-9.4v-6z"/><path d="M12 2.8l8 3v6c0 4.6-3.2 7.8-8 9.4-4.8-1.6-8-4.8-8-9.4v-6z"/><path d="M8.6 12l2.5 2.5 4.4-5"/></symbol>
+  <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3.3" y="8" width="17.4" height="4.2" rx="1.2"/><path d="M5 12.2V19a2 2 0 002 2h10a2 2 0 002-2v-6.8M12 8v13M7.8 8C6 8 5 6.8 5 5.6S6 3.5 7.3 3.5C10 3.5 12 8 12 8s2-4.5 4.7-4.5C18 3.5 19 4.4 19 5.6S18 8 16.2 8"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2.5L4.5 13.5H11l-1 8 8.5-11H12z"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.6"/><path d="M2.5 20.2c0-3.6 3-6 6.5-6s6.5 2.4 6.5 6M16.2 4.5a3.6 3.6 0 010 7M18.5 14.4c2 .8 3 2.6 3 5.8"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 3.5v12M8 7.4l4-4 4 4M5.5 11.5v7.2a2 2 0 002 2h9a2 2 0 002-2v-7.2"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4.2 4.2 0 005.9 0l3-3a4.2 4.2 0 00-5.9-5.9l-1 1M14 10a4.2 4.2 0 00-5.9 0l-3 3a4.2 4.2 0 005.9 5.9l1-1"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6"/><path d="M7.8 12.4l3 3 5.4-6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6"/><path d="M9 9l6 6M15 9l-6 6"/></symbol>
+  <symbol id="i-xs" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2"/><path d="M12 7v5.4l3.6 2"/></symbol>
+  <symbol id="i-person-plus" viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.8"/><path d="M3 20c0-3.6 3.2-6 7-6 1.4 0 2.7.3 3.8.9M18 14v6M15 17h6"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 017 0v2.5"/></symbol>
+  <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19C5 10.5 10 5 20 4c0 9.5-5 15-13.5 15zM5 19l8-8"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 2.8c.8 3.6 5.2 5.2 5.2 10.2a5.2 5.2 0 01-10.4 0c0-2.1 1-3.4 2.1-4.4.3 1.6 1 2.2 2 2.2 0-3-1-5.2 1.1-8z"/></symbol>
+  <symbol id="i-diamond" viewBox="0 0 24 24"><path d="M6.5 3.5h11L22 9.2 12 21 2 9.2z"/><path d="M2 9.2h20M8.6 3.5L12 9.2l3.4-5.7M12 9.2V21"/></symbol>
+  <symbol id="i-crown" viewBox="0 0 24 24"><path d="M3 18.5l1.6-10.3 5 4.3L12 5l2.4 7.5 5-4.3L21 18.5zM3.5 21.5h17"/></symbol>
+</defs></svg>
+
+<div class="notg" id="notg"><div><b>HadyaX</b>Ilovani Telegram ichidan, botdagi "Launch App" tugmasi orqali oching.</div></div>
+
+<div class="bar" id="bar">
+  <div class="brand"><svg viewBox="0 0 140 140"><use href="#mascot"/></svg><span>HadyaX</span></div>
+  <div class="stitle" id="stitle">Bosh sahifa</div>
+  <div class="bal"><svg class="ic"><use href="#i-coin"/></svg><span id="bal">0</span></div>
+</div>
+
+<!-- ============ Bosh ============ -->
+<main id="home" class="panel on">
+  <h1 class="lt">Coin ishlang</h1>
+  <p class="lead">Tangani bosing — har bosish 1 coin. Kuniga cheklangan miqdor.</p>
+  <div class="stage" id="stage">
+    <div class="glow"></div>
+    <svg class="ring" viewBox="0 0 220 220"><circle class="tr" cx="110" cy="110" r="104"/><circle class="pr" id="pr" cx="110" cy="110" r="104" stroke-dasharray="653.45" stroke-dashoffset="0"/></svg>
+    <div class="coinbtn" id="coin"><svg viewBox="0 0 200 200">
+      <circle cx="100" cy="100" r="96" fill="url(#gcoin)"/>
+      <circle cx="100" cy="100" r="96" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2"/>
+      <circle cx="100" cy="100" r="76" fill="none" stroke="#a85d00" stroke-opacity=".45" stroke-width="5"/>
+      <circle cx="100" cy="100" r="70" fill="#ffd23f" fill-opacity=".5"/>
+      <path d="M100 48l14.500 31 34 4.200-25 23.300 6.600 33.700L100 123.500 69.900 140.200l6.600-33.700-25-23.300 34-4.200z" fill="#fff6c9" fill-opacity=".96"/>
+      <path d="M100 48l14.500 31 34 4.200-25 23.300 6.600 33.700L100 123.500" fill="#ffb300" fill-opacity=".18"/>
+      <ellipse cx="72" cy="48" rx="46" ry="22" transform="rotate(-32 72 48)" fill="#fff" fill-opacity=".30"/>
+    </svg></div>
+  </div>
+  <div class="tapinfo"><b id="tleft">0</b><div id="tsub">bugun yana bosish mumkin</div></div>
+
+  <div class="group">
+    <div class="row">
+      <div class="tile" style="background:linear-gradient(135deg,#34d399,#059669)"><svg class="ic"><use href="#i-gift"/></svg></div>
+      <div class="rt"><b>Kunlik bonus</b><small id="dsub">Har 24 soatda bepul coin</small></div>
+      <button class="cap" id="dbtn">Olish</button>
+    </div>
+    <button class="row" id="goFriends">
+      <div class="tile" style="background:linear-gradient(135deg,#60a5fa,#2563eb)"><svg class="ic"><use href="#i-person-plus"/></svg></div>
+      <div class="rt"><b>Do'st chaqiring</b><small id="refSmall">Har bir do'st uchun coin oling</small></div>
+      <svg class="ic chev"><use href="#i-chev"/></svg>
+    </button>
+    <button class="row" id="goGifts">
+      <div class="tile" style="background:linear-gradient(135deg,#f472b6,#db2777)"><svg class="ic"><use href="#i-tab-gift"/></svg></div>
+      <div class="rt"><b>Haqiqiy giftlar</b><small>Coinlaringizni Telegram giftiga almashtiring</small></div>
+      <svg class="ic chev"><use href="#i-chev"/></svg>
+    </button>
+  </div>
+</main>
+
+<!-- ============ Sovg'alar ============ -->
+<main id="shop" class="panel">
+  <h1 class="lt">Sovg'alar</h1>
+  <p class="lead">Telegramning haqiqiy giftlari. Coin yoki Stars bilan oling — gift to'g'ridan-to'g'ri chatingizga tushadi.</p>
+  <div class="seg" id="seg"><button class="on" data-f="all">Hammasi</button><button data-f="cheap">Arzonlari</button><button data-f="lim">Limitlangan</button></div>
+  <div class="grid" id="gifts"></div>
+</main>
+
+<!-- ============ Kreytlar ============ -->
+<main id="cases" class="panel">
+  <h1 class="lt">Kreytlar</h1>
+  <p class="lead">Kreyt oching va coin yutib oling.</p>
+  <div class="grid" id="crates"></div>
+</main>
+
+<!-- ============ Do'stlar ============ -->
+<main id="friends" class="panel">
+  <div class="hero">
+    <svg class="mas" viewBox="0 0 140 140"><use href="#mascot"/></svg>
+    <h2>Do'st chaqiring</h2>
+    <p id="refText"></p>
+  </div>
+  <div class="group" style="margin-top:18px">
+    <div class="row"><div class="tile" style="background:linear-gradient(135deg,#60a5fa,#2563eb)"><svg class="ic"><use href="#i-users"/></svg></div><div class="rt"><b>Taklif qilinganlar</b></div><div class="rv" id="inv">0</div></div>
+    <div class="row"><div class="tile" style="background:linear-gradient(135deg,#fbbf24,#d97706)"><svg class="ic"><use href="#i-bolt"/></svg></div><div class="rt"><b>Ishlangan coin</b></div><div class="rv"><svg class="ic" style="width:18px;height:18px"><use href="#i-coin"/></svg><span id="earn">0</span></div></div>
+  </div>
+  <div class="stack">
+    <button class="btn" id="invite"><svg class="ic"><use href="#i-share"/></svg>Do'stni chaqirish</button>
+    <button class="btn tint" id="copy"><svg class="ic"><use href="#i-link"/></svg>Havolani nusxalash</button>
+  </div>
+</main>
+
+<!-- ============ Admin ============ -->
+<main id="admin" class="panel">
+  <h1 class="lt">Admin</h1>
+  <p class="lead">Istalgan foydalanuvchiga coin bering (manfiy son — ayirish).</p>
+  <div class="group">
+    <div class="row noic"><input class="inp" id="target" placeholder="@username yoki ID" autocapitalize="off" autocomplete="off"></div>
+    <div class="row noic"><input class="inp" id="amount" type="number" inputmode="numeric" placeholder="Coin miqdori"></div>
+  </div>
+  <div class="stack"><button class="btn" id="giveBtn">Coin berish</button></div>
+</main>
+
+<nav class="tabs" id="tabs">
+  <button data-p="home" class="on"><svg class="ic"><use href="#i-tab-coin"/></svg>Bosh</button>
+  <button data-p="shop"><svg class="ic"><use href="#i-tab-gift"/></svg>Sovg'alar</button>
+  <button data-p="cases"><svg class="ic"><use href="#i-tab-cube"/></svg>Kreytlar</button>
+  <button data-p="friends"><svg class="ic"><use href="#i-tab-users"/></svg>Do'stlar</button>
+  <button data-p="admin" id="adminTab" style="display:none"><svg class="ic"><use href="#i-tab-shield"/></svg>Admin</button>
+</nav>
+
+<div class="ov" id="ov"></div>
+<div class="sheet" id="sheet"><div class="gr" id="gr"><i></i></div><button class="close" id="sclose" aria-label="Yopish"><svg class="ic"><use href="#i-xs"/></svg></button><div id="sbody"></div></div>
+<div class="toast" id="toast"></div>
+
+<!-- Maskot (original) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<g id="mascot">
+  <ellipse cx="70" cy="130" rx="36" ry="5.500" fill="#000" opacity=".28"/>
+  <circle cx="33" cy="42" r="15" fill="#7c3aed"/><circle cx="107" cy="42" r="15" fill="#7c3aed"/>
+  <circle cx="33" cy="42" r="8" fill="#f9a8d4"/><circle cx="107" cy="42" r="8" fill="#f9a8d4"/>
+  <ellipse cx="70" cy="81" rx="48" ry="45" fill="url(#mb)"/>
+  <ellipse cx="70" cy="94" rx="30" ry="25" fill="#e9defe" opacity=".35"/>
+  <g class="blink"><ellipse cx="51" cy="75" rx="11" ry="13" fill="#fff"/><ellipse cx="89" cy="75" rx="11" ry="13" fill="#fff"/>
+     <circle cx="54" cy="78" r="6" fill="#1e1b4b"/><circle cx="86" cy="78" r="6" fill="#1e1b4b"/>
+     <circle cx="56" cy="75" r="2" fill="#fff"/><circle cx="88" cy="75" r="2" fill="#fff"/></g>
+  <circle cx="37" cy="94" r="6" fill="#f472b6" opacity=".55"/><circle cx="103" cy="94" r="6" fill="#f472b6" opacity=".55"/>
+  <path d="M58 97q12 13 24 0" stroke="#1e1b4b" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M70 37L52 23v20z" fill="#ec4899"/><path d="M70 37l18-14v20z" fill="#f472b6"/><circle cx="70" cy="37" r="6" fill="#fbbf24"/>
+</g></defs></svg>
+
+<script>
+'use strict';
+const tg = window.Telegram && window.Telegram.WebApp;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const fmt = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+const ic = (n, c = '') => `<svg class="ic ${c}"><use href="#i-${n}"/></svg>`;
+const S = { coins: 0, gifts: [], cases: [], mults: [], tap_limit: 400, tap_count: 0, reset_in: 0, daily_left: 0 };
+let filter = 'all', curTab = 'home';
+
+/* ---------- Telegram / mavzu ---------- */
+function theme() {
+  const t = (tg && tg.colorScheme) || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+  document.documentElement.dataset.theme = t;
+  try { const c = t === 'light' ? '#f2f2f7' : '#000000'; tg.setHeaderColor(c); tg.setBackgroundColor(c); tg.setBottomBarColor && tg.setBottomBarColor(c); } catch (e) {}
+}
+if (tg) { try { tg.ready(); tg.expand(); tg.disableVerticalSwipes && tg.disableVerticalSwipes(); tg.onEvent('themeChanged', theme); } catch (e) {} }
+theme();
+
+const haptic = {
+  tap() { try { tg.HapticFeedback.impactOccurred('light'); } catch (e) {} },
+  med() { try { tg.HapticFeedback.impactOccurred('medium'); } catch (e) {} },
+  ok() { try { tg.HapticFeedback.notificationOccurred('success'); } catch (e) {} },
+  err() { try { tg.HapticFeedback.notificationOccurred('error'); } catch (e) {} },
+  sel() { try { tg.HapticFeedback.selectionChanged(); } catch (e) {} },
+};
+
+async function api(path, body = {}) {
+  try {
+    const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ initData: (tg && tg.initData) || '', ...body }) });
+    return await r.json();
+  } catch (e) { return { ok: false, error: 'Internet bilan muammo' }; }
+}
+
+/* ---------- toast / zarralar ---------- */
+let toastT;
+function toast(msg, type = 'ok') {
+  const t = $('#toast');
+  t.className = 'toast ' + type;
+  t.innerHTML = ic(type === 'ok' ? 'check' : 'x') + `<span>${msg}</span>`;
+  requestAnimationFrame(() => t.classList.add('show'));
+  clearTimeout(toastT);
+  toastT = setTimeout(() => t.classList.remove('show'), 2800);
+}
+function burst(n = 34) {
+  const cols = ['#ffd60a', '#ff9f0a', '#0a84ff', '#bf5af2', '#30d158', '#ff375f'];
+  for (let i = 0; i < n; i++) {
+    const p = document.createElement('i');
+    p.className = 'pt';
+    p.style.background = cols[i % cols.length];
+    p.style.left = 50 + (Math.random() * 30 - 15) + 'vw';
+    p.style.top = '42vh';
+    document.body.appendChild(p);
+    const a = Math.random() * Math.PI * 2, d = 120 + Math.random() * 190;
+    p.animate([
+      { transform: 'translate(0,0) rotate(0)', opacity: 1 },
+      { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d - 80}px) rotate(${Math.random() * 540}deg)`, opacity: 1, offset: .55 },
+      { transform: `translate(${Math.cos(a) * d * 1.1}px,${Math.sin(a) * d + 260}px) rotate(${Math.random() * 900}deg)`, opacity: 0 },
+    ], { duration: 1500 + Math.random() * 700, easing: 'cubic-bezier(.2,.7,.3,1)' }).onfinish = () => p.remove();
+  }
+}
+
+/* ---------- balans ---------- */
+let balRaf;
+function setBal(to, anim = true) {
+  const from = S.shown ?? S.coins; S.coins = to;
+  cancelAnimationFrame(balRaf);
+  if (!anim || from === to) { S.shown = to; $('#bal').textContent = fmt(to); return; }
+  const t0 = performance.now();
+  (function f(t) {
+    const p = Math.min(1, (t - t0) / 650), e = 1 - Math.pow(1 - p, 3);
+    S.shown = from + (to - from) * e; $('#bal').textContent = fmt(S.shown);
+    if (p < 1) balRaf = requestAnimationFrame(f); else S.shown = to;
+  })(t0);
+}
+
+/* ---------- tablar ---------- */
+const TITLES = { home: 'Bosh sahifa', shop: "Sovg'alar", cases: 'Kreytlar', friends: "Do'stlar", admin: 'Admin' };
+function go(p) {
+  curTab = p;
+  $$('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.p === p));
+  $$('.panel').forEach((x) => x.classList.toggle('on', x.id === p));
+  $('#stitle').textContent = TITLES[p];
+  window.scrollTo(0, 0);
+  haptic.sel();
+  if (p === 'shop') { if (!S.giftsLoaded) loadGifts(); else hydrate($('#gifts')); }
+}
+$('#tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) go(b.dataset.p); });
+$('#goFriends').onclick = () => go('friends');
+$('#goGifts').onclick = () => go('shop');
+addEventListener('scroll', () => $('#bar').classList.toggle('sc', scrollY > 40), { passive: true });
+
+/* ---------- tap ---------- */
+const CIRC = 2 * Math.PI * 104;
+let pending = 0, flushing = false, flushT, limitToast = 0;
+function tapUI() {
+  const left = Math.max(0, S.tap_limit - S.tap_count);
+  $('#stage').classList.toggle('done', left === 0);
+  $('#pr').style.strokeDashoffset = CIRC * (1 - left / S.tap_limit);
+  $('#tleft').textContent = left === 0 ? 'Bugungi limit tugadi' : fmt(left);
+  $('#tsub').textContent = left === 0 ? 'Yangilanishga: ' + hms(S.reset_in) : 'ta bosish qoldi · har biri +1 coin';
+}
+const hms = (s) => { s = Math.max(0, s | 0); return [s / 3600 | 0, (s % 3600) / 60 | 0, s % 60].map((v) => String(v).padStart(2, '0')).join(':'); };
+
+function float(x, y) {
+  const el = document.createElement('div');
+  el.className = 'fl'; el.textContent = '+1';
+  el.style.left = x - 14 + 'px'; el.style.top = y - 40 + 'px';
+  document.body.appendChild(el);
+  el.animate([{ transform: 'translateY(0) scale(.7)', opacity: 0 }, { transform: 'translateY(-26px) scale(1.15)', opacity: 1, offset: .2 }, { transform: 'translateY(-110px) scale(1)', opacity: 0 }],
+    { duration: 850, easing: 'cubic-bezier(.2,.7,.3,1)' }).onfinish = () => el.remove();
+}
+function tapOnce(e) {
+  if (S.tap_limit - S.tap_count <= 0) {
+    haptic.err();
+    if (Date.now() - limitToast > 2500) { limitToast = Date.now(); toast('Bugungi limit tugadi. Ertaga qaytib keling', 'err'); }
+    $('#coin').animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-7px)' }, { transform: 'translateX(7px)' }, { transform: 'translateX(0)' }], { duration: 260 });
+    return;
+  }
+  S.tap_count++; pending++; S.coins++; S.shown = S.coins;
+  $('#bal').textContent = fmt(S.coins);
+  tapUI(); float(e.clientX, e.clientY); haptic.tap();
+  const r = $('#coin').getBoundingClientRect();
+  const dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2), dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
+  $('#coin').animate([
+    { transform: 'perspective(500px) rotateX(0) rotateY(0) scale(1)' },
+    { transform: `perspective(500px) rotateX(${-dy * 14}deg) rotateY(${dx * 14}deg) scale(.94)`, offset: .35 },
+    { transform: 'perspective(500px) rotateX(0) rotateY(0) scale(1)' },
+  ], { duration: 240, easing: 'cubic-bezier(.3,.9,.4,1)' });
+  clearTimeout(flushT); flushT = setTimeout(flush, 500);
+  if (pending >= 30) flush();
+}
+async function flush() {
+  if (flushing || !pending) return;
+  flushing = true;
+  const k = pending; pending = 0;
+  const r = await api('/api/tap', { n: k });
+  flushing = false;
+  if (r.ok) {
+    S.coins = r.coins + pending; S.tap_count = r.tap_count + pending; S.shown = S.coins;
+    $('#bal').textContent = fmt(S.coins); tapUI();
+  } else { pending = 0; await refresh(); }
+  if (pending) { clearTimeout(flushT); flushT = setTimeout(flush, 300); }
+}
+$('#coin').addEventListener('pointerdown', (e) => { e.preventDefault(); tapOnce(e); });
+$('#stage').addEventListener('contextmenu', (e) => e.preventDefault());
+document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
+
+/* ---------- kunlik bonus ---------- */
+$('#dbtn').onclick = async () => {
+  const b = $('#dbtn'); b.disabled = true;
+  const r = await api('/api/daily');
+  if (r.ok) { setBal(r.coins); S.daily_left = 86400; toast(`+${fmt(r.amount)} coin olindi`); haptic.ok(); burst(22); }
+  else { toast(r.error || 'Xatolik', 'err'); haptic.err(); }
+  dailyUI();
+};
+function dailyUI() {
+  const b = $('#dbtn');
+  if (S.daily_left > 0) { b.disabled = true; b.textContent = hms(S.daily_left); $('#dsub').textContent = 'Keyingi bonusgacha'; }
+  else { b.disabled = false; b.textContent = 'Olish'; $('#dsub').textContent = 'Bepul coin tayyor'; }
+}
+setInterval(() => {
+  if (S.daily_left > 0) { S.daily_left--; dailyUI(); }
+  if (S.tap_limit - S.tap_count <= 0 && S.reset_in > 0) {
+    S.reset_in--; $('#tsub').textContent = 'Yangilanishga: ' + hms(S.reset_in);
+    if (S.reset_in === 0) refresh();
+  }
+}, 1000);
+
+/* ---------- giftlar: haqiqiy animatsiyalar ---------- */
+const lotReady = new Promise((res) => { const t = setInterval(() => { if (window.lottie) { clearInterval(t); res(window.lottie); } }, 60); });
+const tgsCache = new Map();
+function loadPako() {
+  return new Promise((res, rej) => {
+    if (window.pako) return res(window.pako);
+    const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pako/2.1.0/pako.min.js';
+    s.onload = () => res(window.pako); s.onerror = rej; document.head.appendChild(s);
+  });
+}
+function tgsJson(file) {
+  if (tgsCache.has(file)) return tgsCache.get(file);
+  const p = (async () => {
+    try {
+      const r = await fetch('/api/sticker?f=' + encodeURIComponent(file));
+      if (!r.ok) return null;
+      const buf = await r.arrayBuffer();
+      let text;
+      if ('DecompressionStream' in window) text = await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+      else text = (await loadPako()).ungzip(new Uint8Array(buf), { to: 'string' });
+      return JSON.parse(text);
+    } catch (e) { return null; }
+  })();
+  tgsCache.set(file, p);
+  return p;
+}
+const giftById = (id) => S.gifts.find((g) => g.id === id);
+const io = new IntersectionObserver((es) => es.forEach((en) => (en.isIntersecting ? activate(en.target) : deactivate(en.target))), { rootMargin: '160px' });
+async function activate(el) {
+  const g = giftById(el.dataset.id); if (!g) return;
+  if (el._a) { el._a.play(); return; }
+  if (el._busy) return; el._busy = true;
+  if (g.kind === 'tgs') {
+    const data = await tgsJson(g.file);
+    if (!data || !el.isConnected) { el._busy = false; return; }
+    const lot = await lotReady;
+    el._a = lot.loadAnimation({ container: el, renderer: 'svg', loop: true, autoplay: true, animationData: data });
+    el.classList.add('live');
+  } else if (g.kind === 'webm') {
+    const v = document.createElement('video');
+    v.src = '/api/sticker?f=' + encodeURIComponent(g.file); v.autoplay = v.loop = v.muted = v.playsInline = true;
+    v.setAttribute('playsinline', ''); el.appendChild(v); el._a = { play: () => v.play(), pause: () => v.pause() }; el.classList.add('live'); v.play().catch(() => {});
+  }
+  el._busy = false;
+}
+function deactivate(el) { if (el._a && el._a.pause) el._a.pause(); }
+function stk(g, big = false) {
+  const poster = g.thumb || (g.kind === 'webp' ? g.file : null);
+  return `<div class="stk ${big ? 'big' : ''}" data-id="${g.id}">${poster ? `<img class="poster" loading="lazy" decoding="async" src="/api/sticker?f=${encodeURIComponent(poster)}" alt="">` : ''}</div>`;
+}
+function hydrate(root) { $$('.stk', root).forEach((el) => io.observe(el)); }
+
+function glowFor(g) { return g.limited ? 'rgba(255,159,10,.26)' : g.stars >= 100 ? 'rgba(191,90,242,.26)' : 'rgba(10,132,255,.22)'; }
+function renderGifts() {
+  const box = $('#gifts');
+  let list = S.gifts;
+  if (filter === 'cheap') list = list.filter((g) => g.stars <= 50);
+  if (filter === 'lim') list = list.filter((g) => g.limited);
+  if (!list.length) { box.innerHTML = `<div class="empty">${S.giftsLoaded ? 'Bu bo\'limda hozircha giftlar yo\'q' : ''}</div>`; return; }
+  box.innerHTML = list.map((g, i) => `
+    <button class="gcard" data-id="${g.id}" style="--gl:${glowFor(g)};animation-delay:${Math.min(i, 10) * 35}ms">
+      ${g.limited ? '<span class="badge">LIMITED</span>' : ''}
+      ${stk(g)}
+      <div class="price">${ic('coin')}${fmt(g.coins)}</div>
+      <div class="subp">${ic('star')}${fmt(g.stars)} Stars</div>
+    </button>`).join('');
+  hydrate(box);
+}
+async function loadGifts() {
+  $('#gifts').innerHTML = '<div class="sk"></div>'.repeat(6);
+  let j = null;
+  try { j = await (await fetch('/api/gifts')).json(); } catch (e) {}
+  S.giftsLoaded = !!(j && j.ok);
+  S.gifts = (j && j.gifts) || [];
+  if (!S.giftsLoaded) { $('#gifts').innerHTML = '<div class="empty">Giftlarni yuklab bo\'lmadi.<br>Birozdan keyin qayta urinib ko\'ring.</div>'; return; }
+  renderGifts();
+}
+$('#seg').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  filter = b.dataset.f; $$('#seg button').forEach((x) => x.classList.toggle('on', x === b)); haptic.sel(); renderGifts();
+});
+$('#gifts').addEventListener('click', (e) => { const c = e.target.closest('.gcard'); if (c) openGift(giftById(c.dataset.id)); });
+
+/* ---------- sheet ---------- */
+const sheet = $('#sheet'), ov = $('#ov');
+let sheetLocked = false;
+function openSheet(html) {
+  $('#sbody').innerHTML = html;
+  sheet.style.transform = ''; sheet.scrollTop = 0;
+  ov.classList.add('on'); sheet.classList.add('on');
+  hydrate($('#sbody'));
+}
+function closeSheet() { if (sheetLocked) return; ov.classList.remove('on'); sheet.classList.remove('on'); sheet.style.transform = ''; }
+ov.onclick = closeSheet; $('#sclose').onclick = closeSheet;
+(function drag() {
+  const g = $('#gr'); let y0 = null, dy = 0;
+  g.addEventListener('pointerdown', (e) => { y0 = e.clientY; dy = 0; sheet.classList.add('drag'); g.setPointerCapture(e.pointerId); });
+  g.addEventListener('pointermove', (e) => { if (y0 === null) return; dy = Math.max(0, e.clientY - y0); sheet.style.transform = `translateY(${dy}px)`; });
+  const end = () => { if (y0 === null) return; y0 = null; sheet.classList.remove('drag'); if (dy > 110) closeSheet(); else sheet.style.transform = ''; };
+  g.addEventListener('pointerup', end); g.addEventListener('pointercancel', end);
+})();
+
+function openGift(g) {
+  if (!g) return;
+  const can = S.coins >= g.coins, need = g.coins - S.coins;
+  openSheet(`
+    <div class="sh-t">${stk(g, true)}<h2 style="margin-top:6px">Telegram gift</h2>
+      <p>${g.limited ? `Limitlangan · ${fmt(g.remaining)} / ${fmt(g.total)} qoldi` : 'Chatingizga haqiqiy gift sifatida keladi'}</p></div>
+    <div class="sub-group">
+      <div class="row"><div class="rt"><b>Coin narxi</b></div><div class="rv">${ic('coin', 'px')}<span style="color:var(--t1);font-weight:700">${fmt(g.coins)}</span></div></div>
+      <div class="row"><div class="rt"><b>Stars narxi</b></div><div class="rv">${ic('star', 'px')}<span style="color:var(--t1);font-weight:700">${fmt(g.stars)}</span></div></div>
+      <div class="row"><div class="rt"><b>Sizning balansingiz</b></div><div class="rv">${ic('coin', 'px')}<span>${fmt(S.coins)}</span></div></div>
+    </div>
+    <div class="stack" style="padding:0">
+      <button class="btn" id="byCoin" ${can ? '' : 'disabled'}>${can ? `${ic('coin')}Coin bilan olish` : `Yana ${fmt(need)} coin kerak`}</button>
+      <button class="btn star" id="byStar">${ic('starm', 'f')}Stars bilan olish · ${fmt(g.stars)}</button>
+    </div>
+    <p class="gift-hint">Stars bilan to'lov Telegramning o'zida amalga oshadi. To'lovdan so'ng gift avtomatik yuboriladi.</p>`);
+  $('#byCoin').onclick = () => buyCoins(g);
+  $('#byStar').onclick = () => buyStars(g);
+}
+async function buyCoins(g) {
+  const b = $('#byCoin'); b.classList.add('busy'); sheetLocked = true; haptic.med();
+  const r = await api('/api/buy', { gift_id: g.id });
+  sheetLocked = false; b.classList.remove('busy');
+  if (r.coins !== undefined) setBal(r.coins);
+  if (r.ok) { closeSheet(); toast('Gift yuborildi. Chatni tekshiring'); haptic.ok(); burst(); }
+  else { toast(r.error || 'Xatolik', 'err'); haptic.err(); }
+}
+async function buyStars(g) {
+  const b = $('#byStar'); b.classList.add('busy');
+  const r = await api('/api/invoice', { gift_id: g.id });
+  b.classList.remove('busy');
+  if (!r.ok) { toast(r.error || 'Xatolik', 'err'); return haptic.err(); }
+  if (!tg || !tg.openInvoice) return toast('Telegram ichida oching', 'err');
+  tg.openInvoice(r.link, (st) => {
+    if (st === 'paid') { closeSheet(); toast("To'lov qabul qilindi. Gift tez orada keladi"); haptic.ok(); burst(); }
+    else if (st === 'failed') { toast("To'lov amalga oshmadi", 'err'); haptic.err(); }
+  });
+}
+
+/* ---------- kreytlar ---------- */
+function crateSVG(c, i) {
+  return `<svg class="crate" viewBox="0 0 120 120"><defs>
+    <linearGradient id="cl${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.c1}"/><stop offset="1" stop-color="${c.c2}"/></linearGradient></defs>
+    <ellipse cx="60" cy="112" rx="40" ry="5.5" fill="#000" opacity=".28"/>
+    <path d="M16 36L60 58V106L16 82z" fill="url(#cl${i})"/>
+    <path d="M60 58L104 36V82L60 106z" fill="${c.c2}"/>
+    <path d="M60 14L104 36L60 58L16 36z" fill="${c.c1}"/>
+    <path d="M60 14L104 36L60 58L16 36z" fill="#fff" fill-opacity=".22"/>
+    <path d="M16 36L60 58L104 36M60 58V106" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="1.5" stroke-linejoin="round"/>
+    <circle cx="60" cy="76" r="15" fill="#fff" fill-opacity=".94"/>
+    <svg x="48" y="64" width="24" height="24" viewBox="0 0 24 24" style="color:${c.c2}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-${c.icon}"/></svg>
+  </svg>`;
+}
+function renderCases() {
+  $('#crates').innerHTML = S.cases.map((c, i) => `
+    <button class="gcard" data-id="${c.id}" style="--gl:${c.c1}55;animation-delay:${i * 60}ms">
+      ${crateSVG(c, i)}<div class="cname">${c.name}</div>
+      <div class="price">${ic('coin')}${fmt(c.price)}</div>
+    </button>`).join('');
+}
+$('#crates').addEventListener('click', (e) => { const c = e.target.closest('.gcard'); if (c) openCase(S.cases.find((x) => x.id === c.dataset.id)); });
+
+const tier = (m) => (m >= 15 ? 5 : m >= 5 ? 4 : m >= 2 ? 3 : m >= 1 ? 2 : m >= .5 ? 1 : 0);
+const TC = ['#8e8e93', '#64d2ff', '#30d158', '#bf5af2', '#ff9f0a', '#ffd60a'];
+const rtile = (price, m) => `<div class="rt2" style="--bd:${TC[tier(m)]}">${ic('coin')}<span>${fmt(price * m)}</span><small>x${m}</small></div>`;
+let rbusy = false, curCase = null;
+function openCase(c) {
+  curCase = c;
+  const strip = Array.from({ length: 16 }, () => rtile(c.price, S.mults[Math.random() * S.mults.length | 0])).join('');
+  openSheet(`
+    <div class="sh-t"><h2>${c.name}</h2><p>Narxi: ${fmt(c.price)} coin</p></div>
+    <div class="roul"><div class="mark"></div><div class="strip" id="strip">${strip}</div></div>
+    <div class="win" id="win"></div>
+    <div class="stack" style="padding:0"><button class="btn" id="openBtn">${ic('coin')}Ochish · ${fmt(c.price)}</button></div>`);
+  $('#openBtn').onclick = runCase;
+}
+async function runCase() {
+  if (rbusy) return;
+  const c = curCase, b = $('#openBtn');
+  if (S.coins < c.price) { toast('Coin yetarli emas', 'err'); return haptic.err(); }
+  rbusy = true; sheetLocked = true; b.disabled = true; $('#win').innerHTML = ''; haptic.med();
+  const r = await api('/api/open', { case: c.id });
+  if (!r.ok) { rbusy = false; sheetLocked = false; b.disabled = false; toast(r.error || 'Xatolik', 'err'); return haptic.err(); }
+  S.coins -= c.price; setBal(S.coins, false);
+  const st = $('#strip'), N = 46, WIN = 38, W = st.parentElement.clientWidth;
+  st.style.transition = 'none'; st.style.transform = 'translateX(0)';
+  st.innerHTML = Array.from({ length: N }, (_, i) => rtile(c.price, i === WIN ? r.mult : S.mults[Math.random() * S.mults.length | 0])).join('');
+  void st.offsetWidth;
+  const tw = st.children[0].offsetWidth, step = tw + 8, jit = (Math.random() - .5) * (tw - 24);
+  const x = -(WIN * step + tw / 2 - W / 2 + jit);
+  st.style.transition = 'transform 5.4s cubic-bezier(.1,.72,.06,1)'; st.style.transform = `translateX(${x}px)`;
+  const tick = setInterval(haptic.tap, 240);
+  setTimeout(() => {
+    clearInterval(tick); setBal(r.coins);
+    $('#win').innerHTML = `<small>Siz yutdingiz</small><b>${ic('coin')}${fmt(r.amount)}</b>`;
+    if (r.mult >= 1) { burst(); haptic.ok(); } else haptic.med();
+    rbusy = false; sheetLocked = false; b.disabled = false; b.innerHTML = `${ic('coin')}Yana ochish · ${fmt(c.price)}`;
+  }, 5500);
+}
+
+/* ---------- do'stlar ---------- */
+function friendsUI() {
+  $('#inv').textContent = fmt(S.invited || 0);
+  $('#earn').textContent = fmt((S.invited || 0) * S.ref_inviter);
+  $('#refText').innerHTML = `Har bir do'st uchun <b>+${fmt(S.ref_inviter)}</b> coin olasiz, do'stingiz esa <b>+${fmt(S.ref_friend)}</b> coin oladi.`;
+  $('#refSmall').textContent = `Har bir do'st uchun +${fmt(S.ref_inviter)} coin`;
+}
+$('#invite').onclick = () => {
+  if (!S.ref_link) return toast('Havola hali tayyor emas', 'err');
+  const u = 'https://t.me/share/url?url=' + encodeURIComponent(S.ref_link) + '&text=' + encodeURIComponent("HadyaX: coin yig'ing va haqiqiy Telegram giftlarini oling!");
+  tg && tg.openTelegramLink ? tg.openTelegramLink(u) : window.open(u, '_blank');
+};
+$('#copy').onclick = async () => {
+  try { await navigator.clipboard.writeText(S.ref_link); toast('Havola nusxalandi'); haptic.ok(); }
+  catch (e) { prompt('Havolani nusxalang:', S.ref_link); }
+};
+
+/* ---------- admin ---------- */
+$('#giveBtn').onclick = async () => {
+  const b = $('#giveBtn'); b.classList.add('busy');
+  const r = await api('/api/give', { target: $('#target').value, amount: parseInt($('#amount').value, 10) || 0 });
+  b.classList.remove('busy');
+  if (r.ok) { toast(`Yangi balans: ${fmt(r.coins)}`); haptic.ok(); $('#amount').value = ''; } else { toast(r.error || 'Xatolik', 'err'); haptic.err(); }
+};
+
+/* ---------- boshlash ---------- */
+async function refresh() {
+  const r = await api('/api/me');
+  if (!r.ok) {
+    if (!(tg && tg.initData)) $('#notg').style.display = 'flex'; else toast(r.error || 'Xatolik', 'err');
+    return false;
+  }
+  Object.assign(S, r);
+  setBal(r.coins, false); tapUI(); dailyUI(); friendsUI(); renderCases();
+  $('#adminTab').style.display = r.admin ? 'flex' : 'none';
+  return true;
+}
+(async () => {
+  if (!(tg && tg.initData)) { $('#notg').style.display = 'flex'; }
+  await refresh();
+  loadGifts();
+})();
+</script>
+</body>
+</html>
